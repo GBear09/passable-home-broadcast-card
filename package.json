@@ -1,0 +1,26 @@
+{
+  "name": "passable-home-broadcast-card",
+  "version": "1.0.0",
+  "description": "Dynamic broadcast and announcement card for Home Assistant supporting intelligent multi-room speaker targeting and notifications.",
+  "main": "passable-home-broadcast-card.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GBear09/passable-home-broadcast-card.git"
+  },
+  "keywords": [
+    "home-assistant",
+    "lovelace",
+    "custom-card",
+    "hacs",
+    "broadcast",
+    "announcement",
+    "tts",
+    "media_player"
+  ],
+  "author": "GBear09",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/GBear09/passable-home-broadcast-card/issues"
+  },
+  "homepage": "https://github.com/GBear09/passable-home-broadcast-card#readme"
+}
