@@ -1,15 +1,15 @@
-import {
-  LitElement,
-  html,
-  css,
-} from "https://unpkg.com/lit-element@2.4.0/lit-element.js?module";
+const CARD_VERSION = "1.0.1";
 
-const CARD_VERSION = "1.0.0";
+const LitElement = Object.getPrototypeOf(
+  customElements.get("hui-entities-card")
+);
+const html = LitElement.prototype.html;
+const css = LitElement.prototype.css;
 
 console.info(
-  `%c PASSABLE-HOME-BROADCAST-CARD %c v${CARD_VERSION} `,
-  "color: white; background: #3b82f6; font-weight: bold; border-radius: 3px 0 0 3px;",
-  "color: white; background: #10b981; font-weight: bold; border-radius: 0 3px 3px 0;"
+  `%c PASSABLE-HOME-BROADCAST-CARD %c v${CARD_VERSION} IS LOADED `,
+  "color: white; background: #0284c7; font-weight: bold; padding: 2px 6px; border-radius: 4px 0 0 4px;",
+  "color: #0284c7; background: #e0f2fe; font-weight: bold; padding: 2px 6px; border-radius: 0 4px 4px 0;"
 );
 
 const DEFAULT_CHIMES = [
@@ -61,6 +61,10 @@ class PassableHomeBroadcastCard extends LitElement {
       _sending: { state: true },
       _sent: { state: true },
     };
+  }
+
+  static getConfigElement() {
+    return document.createElement("passable-home-broadcast-card-editor");
   }
 
   constructor() {
@@ -231,9 +235,15 @@ class PassableHomeBroadcastCard extends LitElement {
 
     return html`
       <ha-card class="card-root">
-        ${this.config.title
-          ? html`<h1 class="card-header">${this.config.title}</h1>`
-          : ""}
+        <div class="header">
+          <div class="header-left">
+            <h1 class="title">
+              <ha-icon icon="mdi:bullhorn" style="margin-right: 8px; color: var(--primary-color);"></ha-icon>
+              ${this.config.title || "Home Broadcast"}
+            </h1>
+            <p class="subtitle">${this.config.subtitle || "Multi-Room Audio Announcement"}</p>
+          </div>
+        </div>
         <div class="card-content">
           <!-- Announcement Message -->
           <div class="section-label">Announcement Message</div>
@@ -404,12 +414,32 @@ class PassableHomeBroadcastCard extends LitElement {
         border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--divider-color, rgba(0, 0, 0, 0.12)));
       }
 
-      .card-header {
-        font-size: 20px;
-        font-weight: 600;
-        margin: 0 0 12px 0;
-        padding: 0;
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 1px solid var(--divider-color, #e0e0e0);
+        padding-bottom: 16px;
+        margin-bottom: 16px;
+      }
+      .header-left {
+        display: flex;
+        flex-direction: column;
+      }
+      .title {
+        font-size: 24px;
+        font-weight: 500;
+        margin: 0;
+        letter-spacing: -0.01em;
+        display: flex;
+        align-items: center;
         color: var(--text-primary);
+      }
+      .subtitle {
+        color: var(--text-secondary);
+        font-size: 14px;
+        margin: 0;
+        margin-top: 4px;
       }
 
       .card-content {
@@ -638,6 +668,69 @@ class PassableHomeBroadcastCard extends LitElement {
       }
     `;
   }
+}
+
+class PassableHomeBroadcastCardEditor extends LitElement {
+  static get properties() {
+    return {
+      hass: { type: Object },
+      _config: { type: Object },
+    };
+  }
+
+  setConfig(config) {
+    this._config = { ...config };
+  }
+
+  _valueChanged(ev) {
+    if (!this._config || !this.hass) return;
+    const target = ev.target;
+    const configValue = target.configValue;
+    const value = ev.detail && ev.detail.value !== undefined ? ev.detail.value : target.value;
+    if (!configValue) return;
+    this._config = {
+      ...this._config,
+      [configValue]: value,
+    };
+    this.dispatchEvent(
+      new CustomEvent("config-changed", {
+        detail: { config: this._config },
+        bubbles: true,
+        composed: true,
+      })
+    );
+  }
+
+  render() {
+    if (!this.hass || !this._config) return html``;
+    return html`
+      <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+        <ha-textfield
+          label="Title"
+          .value=${this._config.title || ""}
+          .configValue=${"title"}
+          @input=${this._valueChanged}
+        ></ha-textfield>
+        <ha-textfield
+          label="Subtitle"
+          .value=${this._config.subtitle || ""}
+          .configValue=${"subtitle"}
+          @input=${this._valueChanged}
+        ></ha-textfield>
+      </div>
+    `;
+  }
+}
+
+if (!customElements.get("passable-home-broadcast-card-editor")) {
+  customElements.define(
+    "passable-home-broadcast-card-editor",
+    PassableHomeBroadcastCardEditor
+  );
+}
+if (!customElements.get("broadcast-panel-editor")) {
+  class LegacyBroadcastPanelEditor extends PassableHomeBroadcastCardEditor {}
+  customElements.define("broadcast-panel-editor", LegacyBroadcastPanelEditor);
 }
 
 if (!customElements.get("passable-home-broadcast-card")) {

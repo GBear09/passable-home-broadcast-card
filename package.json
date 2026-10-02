@@ -1,6 +1,6 @@
 {
   "name": "passable-home-broadcast-card",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Dynamic broadcast and announcement card for Home Assistant supporting intelligent multi-room speaker targeting and notifications.",
   "main": "passable-home-broadcast-card.js",
   "repository": {
