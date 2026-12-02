@@ -1,7 +1,10 @@
-const CARD_VERSION = "1.0.1";
+const CARD_VERSION = "1.1.0";
 
 const LitElement = Object.getPrototypeOf(
-  customElements.get("hui-entities-card")
+  customElements.get("ha-panel-lovelace") ||
+    customElements.get("hui-entities-card") ||
+    customElements.get("hui-masonry-view") ||
+    customElements.get("hc-main")
 );
 const html = LitElement.prototype.html;
 const css = LitElement.prototype.css;
@@ -87,6 +90,19 @@ class PassableHomeBroadcastCard extends LitElement {
     if (!this._chime && this.config.chime) {
       this._chime = this.config.chime;
     }
+  }
+
+  getCardSize() {
+    return 6;
+  }
+
+  getGridOptions() {
+    return {
+      columns: 12,
+      min_columns: 6,
+      rows: "auto",
+      min_rows: 2,
+    };
   }
 
   getSpeakers() {
@@ -279,8 +295,9 @@ class PassableHomeBroadcastCard extends LitElement {
 
           <!-- Target Speakers -->
           <div class="section-label">Target Speakers</div>
-          <div class="segmented-control">
-            <div
+          <div class="segmented-control" role="group" aria-label="Target Speakers Mode">
+            <button
+              type="button"
               class="segment-btn ${isIntelligent ? "active" : ""}"
               @click="${() => {
                 this._forceAll = false;
@@ -288,14 +305,15 @@ class PassableHomeBroadcastCard extends LitElement {
               }}"
             >
               <ha-icon icon="mdi:brain"></ha-icon> <span>Intelligent</span>
-            </div>
-            <div
+            </button>
+            <button
+              type="button"
               class="segment-btn ${this._forceAll ? "active" : ""}"
               @click="${this._toggleAll}"
             >
               <ha-icon icon="mdi:home-group"></ha-icon>
               <span>Whole House</span>
-            </div>
+            </button>
           </div>
 
           <div class="list-container speaker-list">
@@ -397,29 +415,82 @@ class PassableHomeBroadcastCard extends LitElement {
     return css`
       :host {
         display: block;
-        --radius: var(--ha-card-border-radius, 12px);
-        --primary: var(--primary-color, #03a9f4);
-        --bg-secondary: var(--secondary-background-color, #f0f2f5);
-        --text-primary: var(--primary-text-color, #212121);
-        --text-secondary: var(--secondary-text-color, #757575);
-        --success: var(--success-color, #4caf50);
+        font-family: var(--ha-font-family-body, var(--font-family, inherit));
+
+        /* Material 3 Expressive Surface Hierarchy (Nerwyn Material You v5 + HA fallbacks) */
+        --m3-surface-low: var(--md-sys-color-surface-container-low, var(--card-background-color, #fff));
+        --m3-surface: var(--md-sys-color-surface-container, rgba(128, 128, 128, 0.08));
+        --m3-surface-high: var(--md-sys-color-surface-container-high, rgba(128, 128, 128, 0.12));
+        --m3-surface-highest: var(--md-sys-color-surface-container-highest, rgba(128, 128, 128, 0.16));
+        --m3-on-surface: var(--md-sys-color-on-surface, var(--primary-text-color));
+        --m3-on-surface-variant: var(--md-sys-color-on-surface-variant, var(--secondary-text-color));
+        --m3-outline-variant: var(--md-sys-color-outline-variant, var(--divider-color, rgba(128, 128, 128, 0.22)));
+
+        /* Material 3 Accent Roles */
+        --m3-primary: var(--md-sys-color-primary, var(--primary-color, #03a9f4));
+        --m3-on-primary: var(--md-sys-color-on-primary, var(--text-primary-color, #fff));
+        --m3-primary-container: var(--md-sys-color-primary-container, color-mix(in srgb, var(--m3-primary) 18%, transparent));
+        --m3-on-primary-container: var(--md-sys-color-on-primary-container, var(--m3-primary));
+        --m3-secondary-container: var(--md-sys-color-secondary-container, color-mix(in srgb, var(--m3-primary) 14%, var(--m3-surface-high)));
+        --m3-on-secondary-container: var(--md-sys-color-on-secondary-container, var(--m3-on-surface));
+        --m3-tertiary: var(--md-sys-color-tertiary, #9333ea);
+        --m3-tertiary-container: var(--md-sys-color-tertiary-container, color-mix(in srgb, var(--m3-tertiary) 18%, transparent));
+        --m3-on-tertiary-container: var(--md-sys-color-on-tertiary-container, var(--m3-tertiary));
+        --m3-error: var(--md-sys-color-error, var(--error-color, #dc2626));
+        --m3-error-container: var(--md-sys-color-error-container, color-mix(in srgb, var(--m3-error) 18%, transparent));
+        --m3-on-error-container: var(--md-sys-color-on-error-container, var(--m3-error));
+
+        /* Harmonized Semantic Colors */
+        --m3-good: var(--success-color, #16a34a);
+        --m3-warn: var(--warning-color, #d97706);
+        --m3-danger: var(--error-color, #dc2626);
+        --m3-info: var(--info-color, #0284c7);
+
+        /* Material 3 Expressive Shape Scale */
+        --m3-radius-card: var(--ha-card-border-radius, var(--md-sys-shape-corner-extra-large, 28px));
+        --m3-radius-inner: clamp(16px, calc(var(--ha-card-border-radius, 28px) - 8px), 20px);
+        --m3-radius-lg: var(--md-sys-shape-corner-large, 16px);
+        --m3-radius-md: var(--md-sys-shape-corner-medium, 12px);
+        --m3-radius-sm: var(--md-sys-shape-corner-small, 8px);
+        --m3-radius-full: var(--md-sys-shape-corner-full, 9999px);
+
+        /* Material 3 Expressive Spring Motion */
+        --m3-spatial-fast: var(--md-sys-motion-expressive-spatial-fast, 350ms cubic-bezier(0.42, 1.67, 0.21, 0.90));
+        --m3-spatial-default: var(--md-sys-motion-expressive-spatial-default, 500ms cubic-bezier(0.38, 1.21, 0.22, 1.00));
+        --m3-effects-fast: var(--md-sys-motion-expressive-effects-fast, 150ms cubic-bezier(0.31, 0.94, 0.34, 1.00));
+        --m3-effects-default: var(--md-sys-motion-expressive-effects-default, 200ms cubic-bezier(0.34, 0.80, 0.34, 1.00));
+
+        /* State Layers & Focus */
+        --m3-state-hover: color-mix(in srgb, var(--m3-on-surface) 8%, transparent);
+        --m3-state-press: color-mix(in srgb, var(--m3-on-surface) 12%, transparent);
+        --m3-focus-ring: var(--wa-focus-ring, 3px solid var(--md-sys-color-secondary, var(--m3-primary)));
       }
 
+      button:focus-visible,
+      textarea:focus-visible,
+      select:focus-visible,
+      .list-row:focus-visible {
+        outline: var(--m3-focus-ring);
+        outline-offset: 2px;
+      }
+
+      ha-card,
       .card-root {
         box-sizing: border-box;
         padding: 16px;
-        background: var(--ha-card-background, var(--card-background-color, #fff));
-        border-radius: var(--radius);
-        box-shadow: var(--ha-card-box-shadow, none);
-        border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--divider-color, rgba(0, 0, 0, 0.12)));
+        border-radius: var(--m3-radius-card);
+        background: var(--ha-card-background, var(--m3-surface-low));
+        box-shadow: var(--ha-card-box-shadow, var(--md-sys-elevation-level1, 0 2px 4px rgba(0, 0, 0, 0.1)));
+        overflow: hidden;
+        color: var(--m3-on-surface);
       }
 
       .header {
         display: flex;
         justify-content: space-between;
         align-items: flex-end;
-        border-bottom: 1px solid var(--divider-color, #e0e0e0);
-        padding-bottom: 16px;
+        border-bottom: 1px solid var(--m3-outline-variant);
+        padding-bottom: 14px;
         margin-bottom: 16px;
       }
       .header-left {
@@ -427,19 +498,21 @@ class PassableHomeBroadcastCard extends LitElement {
         flex-direction: column;
       }
       .title {
-        font-size: 24px;
-        font-weight: 500;
+        font-family: var(--ha-font-family-heading, var(--font-family, inherit));
+        font-size: var(--md-sys-typescale-emphasized-headline-small-size, 22px);
+        font-weight: var(--md-sys-typescale-emphasized-headline-small-weight, 600);
+        line-height: var(--md-sys-typescale-headline-small-line-height, 28px);
+        letter-spacing: var(--md-sys-typescale-headline-small-tracking, -0.01em);
         margin: 0;
-        letter-spacing: -0.01em;
         display: flex;
         align-items: center;
-        color: var(--text-primary);
+        color: var(--m3-on-surface);
       }
       .subtitle {
-        color: var(--text-secondary);
-        font-size: 14px;
-        margin: 0;
-        margin-top: 4px;
+        color: var(--m3-on-surface-variant);
+        font-size: var(--md-sys-typescale-body-medium-size, 14px);
+        line-height: var(--md-sys-typescale-body-medium-line-height, 20px);
+        margin: 4px 0 0;
       }
 
       .card-content {
@@ -447,15 +520,15 @@ class PassableHomeBroadcastCard extends LitElement {
         display: flex;
         flex-direction: column;
         gap: 12px;
-        color: var(--text-primary);
+        color: var(--m3-on-surface);
       }
 
       .section-label {
-        font-size: 13px;
-        font-weight: 600;
+        font-size: var(--md-sys-typescale-label-medium-size, 12px);
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: var(--text-secondary);
+        letter-spacing: 0.05em;
+        color: var(--m3-on-surface-variant);
         margin-top: 4px;
         margin-left: 2px;
       }
@@ -474,17 +547,21 @@ class PassableHomeBroadcastCard extends LitElement {
         width: 100%;
         box-sizing: border-box;
         padding: 12px 14px;
-        border-radius: var(--radius);
-        background: var(--bg-secondary);
-        border: 2px solid transparent;
-        color: var(--text-primary);
+        border-radius: var(--m3-radius-lg);
+        background: var(--m3-surface-highest);
+        border: 1.5px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent);
+        color: var(--m3-on-surface);
         font-size: 15px;
-        outline: none;
-        transition: border-color 0.2s, background-color 0.2s;
+        transition: border-color var(--m3-effects-fast), background-color var(--m3-effects-fast);
+      }
+
+      .modern-input::placeholder {
+        color: var(--m3-on-surface-variant);
+        opacity: 0.8;
       }
 
       .modern-input:focus {
-        border-color: var(--primary);
+        border-color: var(--m3-primary);
       }
 
       .controls-row {
@@ -500,19 +577,19 @@ class PassableHomeBroadcastCard extends LitElement {
       .modern-select {
         width: 100%;
         appearance: none;
-        background: var(--bg-secondary);
-        border: 2px solid transparent;
-        padding: 12px 14px;
-        border-radius: var(--radius);
-        color: var(--text-primary);
+        background: var(--m3-surface-highest);
+        border: 1.5px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent);
+        padding: 12px 38px 12px 14px;
+        border-radius: var(--m3-radius-lg);
+        color: var(--m3-on-surface);
+        font-family: inherit;
         font-size: 15px;
-        outline: none;
         cursor: pointer;
-        transition: border-color 0.2s;
+        transition: border-color var(--m3-effects-fast), background-color var(--m3-effects-fast);
       }
 
       .modern-select:focus {
-        border-color: var(--primary);
+        border-color: var(--m3-primary);
       }
 
       .select-icon {
@@ -521,14 +598,16 @@ class PassableHomeBroadcastCard extends LitElement {
         top: 50%;
         transform: translateY(-50%);
         pointer-events: none;
-        color: var(--text-secondary);
+        color: var(--m3-on-surface-variant);
       }
 
+      /* Connected M3E Button Group */
       .segmented-control {
         display: flex;
-        background: var(--bg-secondary);
+        background: var(--m3-surface-high);
+        border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent);
         padding: 4px;
-        border-radius: 50px;
+        border-radius: var(--m3-radius-full);
         gap: 4px;
       }
 
@@ -538,24 +617,38 @@ class PassableHomeBroadcastCard extends LitElement {
         align-items: center;
         justify-content: center;
         gap: 8px;
-        padding: 10px;
-        border-radius: 50px;
+        padding: 10px 12px;
+        border: none;
+        background: transparent;
+        border-radius: var(--m3-radius-full);
         cursor: pointer;
-        font-weight: 500;
-        font-size: 14px;
-        color: var(--text-secondary);
-        transition: all 0.2s;
+        font-family: inherit;
+        font-weight: 600;
+        font-size: var(--md-sys-typescale-label-large-size, 14px);
+        color: var(--m3-on-surface-variant);
+        transition: background var(--m3-effects-default), color var(--m3-effects-fast), border-radius var(--m3-spatial-fast), transform var(--m3-spatial-fast);
+      }
+
+      .segment-btn:hover:not(.active) {
+        background: var(--m3-state-hover);
+        color: var(--m3-on-surface);
+      }
+
+      .segment-btn:active {
+        border-radius: var(--m3-radius-sm);
+        transform: scale(0.97);
       }
 
       .segment-btn.active {
-        background: var(--card-background-color, #ffffff);
-        color: var(--text-primary);
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+        background: var(--m3-secondary-container);
+        color: var(--m3-on-secondary-container);
+        box-shadow: var(--md-sys-elevation-level1, 0 1px 4px rgba(0, 0, 0, 0.12));
       }
 
       .list-container {
-        background: var(--bg-secondary);
-        border-radius: var(--radius);
+        background: var(--m3-surface);
+        border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent);
+        border-radius: var(--m3-radius-inner);
         padding: 6px;
         display: flex;
         flex-direction: column;
@@ -570,7 +663,7 @@ class PassableHomeBroadcastCard extends LitElement {
       .empty-list {
         padding: 12px;
         text-align: center;
-        color: var(--text-secondary);
+        color: var(--m3-on-surface-variant);
         font-size: 14px;
       }
 
@@ -579,13 +672,18 @@ class PassableHomeBroadcastCard extends LitElement {
         align-items: center;
         justify-content: space-between;
         padding: 10px 12px;
-        border-radius: 8px;
+        border-radius: var(--m3-radius-md);
         cursor: pointer;
-        transition: background-color 0.2s;
+        transition: background-color var(--m3-effects-fast), transform var(--m3-spatial-fast);
       }
 
       .list-row:hover {
-        background: rgba(128, 128, 128, 0.12);
+        background: var(--m3-state-hover);
+      }
+
+      .list-row:active {
+        background: var(--m3-state-press);
+        transform: scale(0.99);
       }
 
       .row-info {
@@ -594,10 +692,11 @@ class PassableHomeBroadcastCard extends LitElement {
         gap: 12px;
         font-weight: 500;
         font-size: 14px;
+        color: var(--m3-on-surface);
       }
 
       .row-info ha-icon {
-        color: var(--text-secondary);
+        color: var(--m3-on-surface-variant);
         --mdc-icon-size: 20px;
       }
 
@@ -605,31 +704,32 @@ class PassableHomeBroadcastCard extends LitElement {
         width: 22px;
         height: 22px;
         box-sizing: border-box;
-        border: 2px solid var(--text-secondary);
+        border: 2px solid var(--m3-on-surface-variant);
         border-radius: 6px;
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: all 0.2s;
+        transition: background var(--m3-effects-fast), border-color var(--m3-effects-fast), transform var(--m3-spatial-fast);
       }
 
       .checkbox.checked {
-        background: var(--primary);
-        border-color: var(--primary);
+        background: var(--m3-primary);
+        border-color: var(--m3-primary);
       }
 
       .checkbox ha-icon {
         --mdc-icon-size: 16px;
-        color: var(--text-primary-color, #ffffff);
+        color: var(--m3-on-primary);
       }
 
       .broadcast-btn {
-        background: var(--primary);
-        color: var(--text-primary-color, #ffffff);
+        background: var(--m3-primary);
+        color: var(--m3-on-primary);
         border: none;
-        padding: 14px;
-        border-radius: 50px;
-        font-size: 16px;
+        padding: 14px 20px;
+        border-radius: var(--m3-radius-full);
+        font-family: inherit;
+        font-size: var(--md-sys-typescale-title-medium-size, 16px);
         font-weight: 600;
         cursor: pointer;
         display: flex;
@@ -637,24 +737,28 @@ class PassableHomeBroadcastCard extends LitElement {
         justify-content: center;
         gap: 10px;
         margin-top: 4px;
-        transition: all 0.2s;
+        box-shadow: var(--md-sys-elevation-level1, 0 2px 6px rgba(0, 0, 0, 0.14));
+        transition: background var(--m3-effects-fast), filter var(--m3-effects-fast), border-radius var(--m3-spatial-fast), transform var(--m3-spatial-fast);
       }
 
       .broadcast-btn:hover:not(:disabled) {
-        filter: brightness(1.08);
+        filter: brightness(1.06);
       }
 
       .broadcast-btn:active:not(:disabled) {
-        transform: scale(0.99);
+        border-radius: var(--m3-radius-md);
+        transform: scale(0.97);
       }
 
       .broadcast-btn:disabled {
-        opacity: 0.5;
+        opacity: 0.45;
         cursor: not-allowed;
+        box-shadow: none;
       }
 
       .broadcast-btn.sent {
-        background: var(--success);
+        background: var(--m3-good);
+        color: var(--m3-on-primary);
       }
 
       @keyframes spin {
@@ -665,6 +769,16 @@ class PassableHomeBroadcastCard extends LitElement {
 
       .spin {
         animation: spin 1s linear infinite;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
       }
     `;
   }
@@ -704,7 +818,7 @@ class PassableHomeBroadcastCardEditor extends LitElement {
   render() {
     if (!this.hass || !this._config) return html``;
     return html`
-      <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+      <div class="editor-container">
         <ha-textfield
           label="Title"
           .value=${this._config.title || ""}
@@ -718,6 +832,22 @@ class PassableHomeBroadcastCardEditor extends LitElement {
           @input=${this._valueChanged}
         ></ha-textfield>
       </div>
+    `;
+  }
+
+  static get styles() {
+    return css`
+      .editor-container {
+        padding: 12px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        color: var(--md-sys-color-on-surface, var(--primary-text-color));
+        font-family: var(--ha-font-family-body, var(--font-family, inherit));
+      }
+      ha-textfield {
+        width: 100%;
+      }
     `;
   }
 }
