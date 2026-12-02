@@ -1,4 +1,4 @@
-const CARD_VERSION = "1.1.0";
+const CARD_VERSION = "1.2.0";
 
 const LitElement = Object.getPrototypeOf(
   customElements.get("ha-panel-lovelace") ||
@@ -304,6 +304,7 @@ class PassableHomeBroadcastCard extends LitElement {
                 this._selectedSpeakers = [];
               }}"
             >
+              <ha-ripple></ha-ripple>
               <ha-icon icon="mdi:brain"></ha-icon> <span>Intelligent</span>
             </button>
             <button
@@ -311,6 +312,7 @@ class PassableHomeBroadcastCard extends LitElement {
               class="segment-btn ${this._forceAll ? "active" : ""}"
               @click="${this._toggleAll}"
             >
+              <ha-ripple></ha-ripple>
               <ha-icon icon="mdi:home-group"></ha-icon>
               <span>Whole House</span>
             </button>
@@ -328,6 +330,7 @@ class PassableHomeBroadcastCard extends LitElement {
                       class="list-row"
                       @click="${() => this._toggleSpeaker(speaker.entity_id)}"
                     >
+                      <ha-ripple></ha-ripple>
                       <div class="row-info">
                         <ha-icon
                           icon="${speaker.attributes.icon || "mdi:speaker"}"
@@ -351,6 +354,7 @@ class PassableHomeBroadcastCard extends LitElement {
           <div class="section-label">Notifications</div>
           <div class="list-container">
             <div class="list-row" @click="${() => this._toggleNotify("all")}">
+              <ha-ripple></ha-ripple>
               <div class="row-info">
                 <ha-icon icon="mdi:account-group"></ha-icon>
                 <span>All</span>
@@ -362,6 +366,7 @@ class PassableHomeBroadcastCard extends LitElement {
               </div>
             </div>
             <div class="list-row" @click="${() => this._toggleNotify("myles")}">
+              <ha-ripple></ha-ripple>
               <div class="row-info">
                 <ha-icon icon="mdi:account"></ha-icon>
                 <span>Myles</span>
@@ -377,6 +382,7 @@ class PassableHomeBroadcastCard extends LitElement {
               </div>
             </div>
             <div class="list-row" @click="${() => this._toggleNotify("megan")}">
+              <ha-ripple></ha-ripple>
               <div class="row-info">
                 <ha-icon icon="mdi:account"></ha-icon>
                 <span>Megan</span>
@@ -399,6 +405,7 @@ class PassableHomeBroadcastCard extends LitElement {
             @click="${this._sendBroadcast}"
             ?disabled="${!this._message || this._sending}"
           >
+            <ha-ripple></ha-ripple>
             ${this._sending
               ? html`<ha-icon icon="mdi:loading" class="spin"></ha-icon>
                   Sending...`
@@ -424,6 +431,7 @@ class PassableHomeBroadcastCard extends LitElement {
         --m3-surface-highest: var(--md-sys-color-surface-container-highest, rgba(128, 128, 128, 0.16));
         --m3-on-surface: var(--md-sys-color-on-surface, var(--primary-text-color));
         --m3-on-surface-variant: var(--md-sys-color-on-surface-variant, var(--secondary-text-color));
+        --m3-outline: var(--md-sys-color-outline, var(--secondary-text-color, #79747e));
         --m3-outline-variant: var(--md-sys-color-outline-variant, var(--divider-color, rgba(128, 128, 128, 0.22)));
 
         /* Material 3 Accent Roles */
@@ -547,12 +555,12 @@ class PassableHomeBroadcastCard extends LitElement {
         width: 100%;
         box-sizing: border-box;
         padding: 12px 14px;
-        border-radius: var(--m3-radius-lg);
-        background: var(--m3-surface-highest);
-        border: 1.5px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent);
+        border-radius: 4px;
+        background: transparent;
+        border: 1px solid var(--md-sys-color-outline, var(--m3-outline));
         color: var(--m3-on-surface);
         font-size: 15px;
-        transition: border-color var(--m3-effects-fast), background-color var(--m3-effects-fast);
+        transition: border-color var(--m3-effects-fast), box-shadow var(--m3-effects-fast);
       }
 
       .modern-input::placeholder {
@@ -562,6 +570,8 @@ class PassableHomeBroadcastCard extends LitElement {
 
       .modern-input:focus {
         border-color: var(--m3-primary);
+        box-shadow: 0 0 0 1px var(--m3-primary);
+        outline: none;
       }
 
       .controls-row {
@@ -572,24 +582,29 @@ class PassableHomeBroadcastCard extends LitElement {
       .select-wrapper {
         position: relative;
         flex: 1;
+        min-width: 0;
       }
 
       .modern-select {
         width: 100%;
+        min-height: 44px;
+        box-sizing: border-box;
         appearance: none;
-        background: var(--m3-surface-highest);
-        border: 1.5px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent);
-        padding: 12px 38px 12px 14px;
-        border-radius: var(--m3-radius-lg);
+        background: transparent;
+        border: 1px solid var(--md-sys-color-outline, var(--m3-outline));
+        padding: 10px 38px 10px 14px;
+        border-radius: 4px;
         color: var(--m3-on-surface);
         font-family: inherit;
         font-size: 15px;
         cursor: pointer;
-        transition: border-color var(--m3-effects-fast), background-color var(--m3-effects-fast);
+        transition: border-color var(--m3-effects-fast), box-shadow var(--m3-effects-fast);
       }
 
       .modern-select:focus {
         border-color: var(--m3-primary);
+        box-shadow: 0 0 0 1px var(--m3-primary);
+        outline: none;
       }
 
       .select-icon {
@@ -604,23 +619,29 @@ class PassableHomeBroadcastCard extends LitElement {
       /* Connected M3E Button Group */
       .segmented-control {
         display: flex;
-        background: var(--m3-surface-high);
-        border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent);
-        padding: 4px;
-        border-radius: var(--m3-radius-full);
-        gap: 4px;
+        background: transparent;
+        border: none;
+        padding: 0;
+        border-radius: 0;
+        gap: 2px;
+        width: 100%;
+        box-sizing: border-box;
       }
 
       .segment-btn {
+        position: relative;
+        overflow: hidden;
         flex: 1;
+        min-width: 0;
+        min-height: 40px;
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
         padding: 10px 12px;
         border: none;
-        background: transparent;
-        border-radius: var(--m3-radius-full);
+        background: var(--m3-surface-high);
+        border-radius: 8px;
         cursor: pointer;
         font-family: inherit;
         font-weight: 600;
@@ -629,8 +650,18 @@ class PassableHomeBroadcastCard extends LitElement {
         transition: background var(--m3-effects-default), color var(--m3-effects-fast), border-radius var(--m3-spatial-fast), transform var(--m3-spatial-fast);
       }
 
+      .segment-btn:first-child {
+        border-top-left-radius: 9999px;
+        border-bottom-left-radius: 9999px;
+      }
+
+      .segment-btn:last-child {
+        border-top-right-radius: 9999px;
+        border-bottom-right-radius: 9999px;
+      }
+
       .segment-btn:hover:not(.active) {
-        background: var(--m3-state-hover);
+        background: color-mix(in srgb, var(--m3-on-surface) 8%, var(--m3-surface-high));
         color: var(--m3-on-surface);
       }
 
@@ -642,6 +673,7 @@ class PassableHomeBroadcastCard extends LitElement {
       .segment-btn.active {
         background: var(--m3-secondary-container);
         color: var(--m3-on-secondary-container);
+        border-radius: 9999px;
         box-shadow: var(--md-sys-elevation-level1, 0 1px 4px rgba(0, 0, 0, 0.12));
       }
 
@@ -668,9 +700,14 @@ class PassableHomeBroadcastCard extends LitElement {
       }
 
       .list-row {
+        position: relative;
+        overflow: hidden;
+        min-height: 44px;
+        box-sizing: border-box;
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 12px;
         padding: 10px 12px;
         border-radius: var(--m3-radius-md);
         cursor: pointer;
@@ -690,26 +727,64 @@ class PassableHomeBroadcastCard extends LitElement {
         display: flex;
         align-items: center;
         gap: 12px;
+        min-width: 0;
+        flex: 1;
         font-weight: 500;
         font-size: 14px;
         color: var(--m3-on-surface);
       }
 
+      .row-info span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
       .row-info ha-icon {
         color: var(--m3-on-surface-variant);
         --mdc-icon-size: 20px;
+        flex-shrink: 0;
       }
 
+      /* M3E Checkbox */
       .checkbox {
-        width: 22px;
-        height: 22px;
+        position: relative;
+        flex-shrink: 0;
+        width: 18px;
+        height: 18px;
         box-sizing: border-box;
-        border: 2px solid var(--m3-on-surface-variant);
-        border-radius: 6px;
+        border: 2px solid var(--m3-outline);
+        border-radius: 2px;
         display: flex;
         align-items: center;
         justify-content: center;
         transition: background var(--m3-effects-fast), border-color var(--m3-effects-fast), transform var(--m3-spatial-fast);
+      }
+
+      .checkbox::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        background: transparent;
+        pointer-events: none;
+        transition: background var(--m3-effects-fast);
+      }
+
+      .list-row:hover .checkbox::before {
+        background: var(--m3-state-hover);
+      }
+
+      .list-row:hover .checkbox.checked::before {
+        background: color-mix(in srgb, var(--m3-primary) 12%, transparent);
+      }
+
+      .list-row:active .checkbox::before {
+        background: var(--m3-state-press);
       }
 
       .checkbox.checked {
@@ -718,11 +793,14 @@ class PassableHomeBroadcastCard extends LitElement {
       }
 
       .checkbox ha-icon {
-        --mdc-icon-size: 16px;
+        --mdc-icon-size: 14px;
         color: var(--m3-on-primary);
       }
 
       .broadcast-btn {
+        position: relative;
+        overflow: hidden;
+        min-height: 44px;
         background: var(--m3-primary);
         color: var(--m3-on-primary);
         border: none;

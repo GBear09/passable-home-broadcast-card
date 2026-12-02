@@ -5,6 +5,14 @@ All notable changes to **Passable Home Broadcast Card** will be documented in th
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-02
+
+### Changed
+- **M3E Checkboxes**: Upgraded `.checkbox` to 18x18px with 2px radius, 2px `--m3-outline` border when unchecked, `--m3-primary` fill with `--m3-on-primary` check when checked, and a 40x40px circular state layer.
+- **M3E Connected Button Group**: Upgraded target speaker segmented control to transparent outer track with 2px gap, 8px inner corners, 9999px outer end-caps, and pill active morph.
+- **M3 Outlined Fields**: Upgraded `<textarea>` and `<select>` to M3 Outlined style (transparent background, 1px `--m3-outline` border, 4px radius, 44px+ touch target).
+- **Ripples & Touch Targets**: Added `<ha-ripple>` to interactive buttons and list rows with `position: relative; overflow: hidden;` and 40–44px+ touch targets with mobile-safe ellipsis truncation.
+
 ## [1.1.0] - 2026-12-01
 
 ### Changed
