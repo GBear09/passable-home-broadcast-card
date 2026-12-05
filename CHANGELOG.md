@@ -5,6 +5,19 @@ All notable changes to **Passable Home Broadcast Card** will be documented in th
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-05
+
+### Added
+- **Four Material 3 Expressive Layouts**: Added `full` (default), `compact` (quick-compose bar + popup), `bar` (slim single-row input), and `tile` (1:1 Bento square tile with connected M3E dock).
+- **Full Visual UI Editor**: Replaced the 2-field stub editor with a 5-section M3E editor (`Layout & Appearance`, `Script & Audio Defaults`, `Target Speakers`, `Quick Message Presets`, and `Notification Targets`) using `<ha-selector>` and `<ha-switch>`, plus `getStubConfig(hass)`.
+- **Built-In M3E Popup Dialog & Bottom Sheet**: Added native M3E modal/bottom-sheet with leading-left `.close-button`, swipe-to-dismiss, scroll-lock, and connected `Broadcast` / `Recent` tabs.
+- **Volume Slider & Script Auto-Discovery**: Added M3E `.slider-track` announcement volume control (`0–100%`) and automatic discovery of `chime` and `notify_target` options from the configured script's service fields.
+- **Configurable Notification Targets & Speaker Filtering**: Replaced hardcoded notification rows with dynamic `notify_targets` support, plus `exclude_speakers` and `hide_ma_duplicates` (`*_ma`) filtering and `chips` / `list` picker styles.
+- **Quick Message Presets & Recent History**: Added configurable `quick_messages` chips (`fill` or `send`) and persistent recent broadcast history with 1-tap Load, Resend, and inline 2-step Clear confirmation.
+
+### Changed
+- **M3E Header & Performance**: Aligned `.header` and `.card-icon-wrap` with `passable-room-card`, added `shouldUpdate()` state diffing to prevent typing lag, and enabled `preview: true` in `window.customCards`.
+
 ## [1.2.0] - 2026-12-02
 
 ### Changed

@@ -1,7 +1,7 @@
 {
   "name": "passable-home-broadcast-card",
-  "version": "1.2.0",
-  "description": "Dynamic broadcast and announcement card for Home Assistant supporting intelligent multi-room speaker targeting and notifications.",
+  "version": "2.0.0",
+  "description": "Material 3 Expressive multi-room broadcast and announcement card for Home Assistant with Full, Compact, Bar, and Bento Tile layouts, visual editor, quick presets, and recent history.",
   "main": "passable-home-broadcast-card.js",
   "repository": {
     "type": "git",
